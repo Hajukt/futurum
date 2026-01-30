@@ -1,216 +1,197 @@
-# Futurum - Corporate Prediction Market Platform
+# Futurum
 
-A high-end corporate SaaS for information aggregation using Robin Hanson's Logarithmic Market Scoring Rule (LMSR). Replace traditional consulting with real-time prediction markets that capture the "watercooler truth" anonymously.
+**Anonymous corporate prediction markets on Base**
 
-## Project Vision
+Futurum reveals what your team actually believes—not what they say in meetings. Using LMSR-powered markets, organizations aggregate honest forecasts on strategy, deadlines, and risks without political pressure.
 
-Futurum enables organizations to aggregate internal forecasts on strategic questions:
-- "Will the product launch meet Q3 targets?"
-- "What's the probability of successful acquisition?"
-- Conditional markets (Futarchy): "If Strategy A is chosen, what is P(success)?"
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Network](https://img.shields.io/badge/network-Base%20Sepolia-blue)
+![Status](https://img.shields.io/badge/status-MVP-green)
 
-**Key Principles:**
-- Use "Forecast," "Probability," "Confidence" — avoid gambling terminology
-- Anonymous truth-telling to capture insights managers often miss
-- Professional, data-driven aesthetic (Stripe/Linear style)
+---
+
+## The Problem
+
+Corporate decisions suffer from:
+- **Groupthink** — People agree with the boss
+- **Politics** — Honest opinions are risky
+- **Information silos** — The person who knows doesn't speak up
+
+Traditional surveys and meetings don't capture real beliefs.
+
+## The Solution
+
+Futurum creates **anonymous prediction markets** where employees bet on outcomes:
+
+> *"Will the product launch hit Q3 targets?"*  
+> *"What's the probability the acquisition closes?"*
+
+**How it works:**
+1. Admin creates a market and mints credits to participants
+2. Employees anonymously buy shares (Yes/No) using credits
+3. Market price = collective probability estimate
+4. When resolved, correct predictions profit
+
+The LMSR mechanism ensures:
+- ✅ Honest forecasting is incentive-compatible
+- ✅ Prices reflect aggregated beliefs  
+- ✅ No single person can cheaply manipulate
+
+---
+
+## Features
+
+| Feature | Description |
+|---------|-------------|
+| **On-Chain Markets** | LMSR prediction markets deployed on Base |
+| **Anonymous Trading** | Wallet-based, no names attached to predictions |
+| **Admin Controls** | Create markets, mint credits, resolve outcomes |
+| **Real-time Prices** | Live probability updates as trades occur |
+| **Price Impact** | LMSR ensures fair pricing with slippage for large trades |
+
+---
 
 ## Tech Stack
 
-- **Frontend:** Next.js 16 (App Router), TypeScript, Tailwind CSS, Shadcn UI
-- **Math Engine:** `decimal.js` for high-precision LMSR calculations
-- **Testing:** Vitest
-- **Blockchain (planned):** Solidity on Base/Polygon for settlement layer
+**Frontend**
+- Next.js 16 (App Router)
+- TypeScript
+- Tailwind CSS
+- RainbowKit + Wagmi (wallet connection)
+
+**Smart Contracts** (Solidity, Foundry)
+- `LMSRMarket.sol` — Core prediction market with LMSR pricing
+- `MarketFactory.sol` — Creates and manages markets
+- `EmployeeCreditToken.sol` — ERC1155 trading credits per market
+- `MarketAdminNFT.sol` — ERC721 admin ownership
+- `FUTToken.sol` — ERC20 for purchasing market credits
+
+**Network**
+- Base Sepolia (testnet)
+
+---
 
 ## Project Structure
 
 ```
 futurum/
-├── lib/
-│   ├── lmsr.ts              # LMSR Math Engine (COMPLETE ✅)
-│   └── tests/
-│       └── lmsr.test.ts     # 31 unit tests (ALL PASSING ✅)
+├── contracts/
+│   ├── src/
+│   │   ├── LMSRMarket.sol         # LMSR prediction market
+│   │   ├── MarketFactory.sol      # Market creation
+│   │   ├── EmployeeCreditToken.sol # Trading credits (ERC1155)
+│   │   ├── MarketAdminNFT.sol     # Admin NFT (ERC721)
+│   │   ├── FUTToken.sol           # Platform token (ERC20)
+│   │   └── libraries/
+│   │       └── FixedPointMath.sol # LMSR math utilities
+│   ├── script/
+│   │   └── DeployMVP.s.sol        # Deployment script
+│   └── test/                       # Foundry tests
 ├── src/
 │   ├── app/
-│   │   ├── page.tsx         # Home page
-│   │   └── forecast/
-│   │       └── demo/
-│   │           └── page.tsx # ForecastSlider demo page
+│   │   ├── page.tsx               # Landing page
+│   │   ├── markets/               # Market list & detail
+│   │   └── admin/                 # Create market, buy credits
 │   ├── components/
-│   │   ├── forecast/
-│   │   │   └── ForecastSlider.tsx  # Trading interface (COMPLETE ✅)
-│   │   └── ui/              # Shadcn components
+│   │   ├── AppHeader.tsx
+│   │   ├── ConnectWallet.tsx
+│   │   ├── PriceChart.tsx
+│   │   └── ui/                    # Shadcn components
 │   └── lib/
-│       └── utils.ts         # Shadcn utilities
-├── contracts/               # (TODO) Solidity vault & ledger
-└── .cursorrules             # AI coding guidelines
+│       └── contracts/             # ABIs, hooks, config
+└── README.md
 ```
+
+---
 
 ## Getting Started
 
+### Prerequisites
+
+- Node.js 18+
+- [Foundry](https://book.getfoundry.sh/getting-started/installation)
+- A wallet with Base Sepolia ETH
+
+### Installation
+
 ```bash
+# Clone
+git clone https://github.com/yourusername/futurum.git
+cd futurum
+
 # Install dependencies
 npm install
 
+# Set up environment
+cp .env.example .env
+# Add your RPC URL and contract addresses to .env
+
 # Run development server
 npm run dev
-
-# Run tests
-npm run test
-
-# Build for production
-npm run build
 ```
 
-Open [http://localhost:3000/forecast/demo](http://localhost:3000/forecast/demo) to see the ForecastSlider in action.
+Visit [http://localhost:3000](http://localhost:3000)
 
-## LMSR Math Engine (`lib/lmsr.ts`)
+### Smart Contract Deployment
 
-### Core Formulas
+```bash
+cd contracts
+
+# Install Foundry dependencies
+forge install
+
+# Deploy to Base Sepolia
+forge script script/DeployMVP.s.sol --rpc-url $BASE_SEPOLIA_RPC --broadcast
+```
+
+---
+
+## How LMSR Works
+
+The **Logarithmic Market Scoring Rule** is a market maker that:
 
 ```
-Cost Function:     C(q) = b × ln( Σ exp(qᵢ / b) )
-Price/Probability: P(i) = exp(qᵢ / b) / Σ exp(qⱼ / b)
+Cost Function:    C(q) = b × ln(Σ exp(qᵢ / b))
+Price Function:   P(i) = exp(qᵢ / b) / Σ exp(qⱼ / b)
 ```
 
 Where:
-- `b` = Liquidity Parameter (the "Research Subsidy" — higher b = more stable prices)
-- `q` = Array of shares outstanding for each outcome
-- `n` = Number of possible outcomes
+- `b` = liquidity parameter (higher = less price impact)
+- `q` = shares outstanding per outcome
+- `P(i)` = current price/probability for outcome i
 
-### Available Functions
+**Key properties:**
+- Prices always sum to 100%
+- Small trades are cheap, large trades have slippage
+- Proper scoring rule — honesty is optimal strategy
 
-```typescript
-import {
-  calculateCost,           // C(q) → total market cost
-  calculatePrices,         // P(q) → probabilities for all outcomes
-  calculateTradeCost,      // C(q_new) - C(q_old) → cost of a trade
-  calculateSharesForProbability,  // Inverse: target P → shares needed
-  toFixedPoint,            // Decimal → 18-decimal string (Solidity)
-  fromFixedPoint,          // 18-decimal string → Decimal
-} from "@/lib/lmsr";
-```
+---
 
-### Example: Binary Market
+## Screenshots
 
-```typescript
-const b = "100";  // Liquidity parameter
-const q = ["0", "0"];  // Initial state: 50/50
+*Coming soon*
 
-// Get current probabilities
-const prices = calculatePrices(q, b);
-// → [0.5, 0.5]
+---
 
-// Cost to move from 50% to 70%
-const sharesNeeded = calculateSharesForProbability("0.7", b);
-// → ~84.73 shares
+## Roadmap
 
-const newQ = [sharesNeeded.toString(), "0"];
-const cost = calculateTradeCost(q, newQ, b);
-// → ~51.08 units
-```
+- [x] LMSR smart contracts
+- [x] Market creation & trading UI
+- [x] Wallet integration (RainbowKit)
+- [x] Admin controls (mint credits, resolve)
+- [ ] Claim payouts after resolution
+- [ ] Historical price charts (event indexing)
+- [ ] Mainnet deployment
+- [ ] Mobile optimization
 
-### Numerical Stability
+---
 
-The engine uses the **log-sum-exp trick** to prevent overflow:
-```
-ln(Σ exp(xᵢ)) = max(x) + ln(Σ exp(xᵢ - max(x)))
-```
+## Team
 
-This allows handling extreme cases like `b = 0.0001` without numerical issues.
+Built for [Hackathon Name] 2026
 
-## ForecastSlider Component
-
-Location: `src/components/forecast/ForecastSlider.tsx`
-
-### Props
-
-```typescript
-interface ForecastSliderProps {
-  question: string;                    // Market question
-  currentShares: [string, string];     // [q_yes, q_no]
-  liquidityParameter: string;          // b parameter
-  currency?: string;                   // Default: "USD"
-  outcomeLabels?: [string, string];    // Default: ["Yes", "No"]
-  onSubmit?: (data) => void;           // Callback with trade details
-  isSubmitting?: boolean;              // Loading state
-}
-```
-
-### Features
-
-- Real-time cost calculation as slider moves
-- Circular probability gauge
-- Market impact indicator (Minimal/Moderate/Significant)
-- 280-character anonymous reasoning field
-- Professional, consulting-grade aesthetic
-
-## Implementation Roadmap
-
-### ✅ Phase 1: Engine First (COMPLETE)
-- [x] `lib/lmsr.ts` with high-precision calculations
-- [x] 31 unit tests covering edge cases
-- [x] Fixed-point conversion for Solidity compatibility
-
-### ✅ Phase 2: Trading Interface (COMPLETE)
-- [x] `ForecastSlider` component with Shadcn UI
-- [x] Real-time cost/shares calculation
-- [x] Demo page at `/forecast/demo`
-
-### 🔲 Phase 3: Market Setup (TODO)
-- [ ] Admin UI to create markets
-- [ ] Deposit "Research Subsidy" (b parameter)
-- [ ] Set resolution date and criteria
-
-### 🔲 Phase 4: Backend & Database (TODO)
-- [ ] API routes for market CRUD
-- [ ] User authentication (anonymous forecasting)
-- [ ] Trade history and analytics
-
-### 🔲 Phase 5: Blockchain Integration (TODO)
-- [ ] `contracts/Hanson.sol` — Vault & Share Ledger
-- [ ] Store share counts (q) on-chain
-- [ ] Escrow funds for payouts
-- [ ] UI provides quote → Contract verifies within slippage
-
-## Testing
-
-```bash
-# Run all tests
-npm run test
-
-# Run tests in watch mode
-npm run test:watch
-
-# Run tests once (CI)
-npm run test:run
-```
-
-### Test Coverage
-
-| Category | Tests |
-|----------|-------|
-| Initial state (q=0) | Cost = b×ln(n), equal probabilities |
-| 50% → 70% trade | Shares ≈ 84.73, cost ≈ 51.08 |
-| Extreme values | Small b, large b, large q |
-| Fixed-point conversion | Round-trip accuracy |
-| Error handling | Invalid inputs |
-| Mathematical properties | Monotonicity, bounds |
-
-## Key Files for Collaborators
-
-1. **`.cursorrules`** — AI coding guidelines and project context
-2. **`lib/lmsr.ts`** — Core math engine (read this first)
-3. **`lib/tests/lmsr.test.ts`** — Understand expected behavior
-4. **`src/components/forecast/ForecastSlider.tsx`** — Main UI component
-
-## Design Guidelines
-
-- **Typography:** Clean, professional (Geist font)
-- **Colors:** Neutral palette, minimal accent colors
-- **Numbers:** Use `tabular-nums` for alignment
-- **Labels:** Uppercase, tracking-wider for section headers
-- **Avoid:** Gambling aesthetics, flashy animations, sports betting UI
+---
 
 ## License
 
-Private — Internal use only.
+MIT
